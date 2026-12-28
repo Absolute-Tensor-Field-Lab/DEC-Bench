@@ -13,7 +13,7 @@
 <sup>1</sup>Ocean University of China &nbsp;·&nbsp; <sup>2</sup>Baidu &nbsp;·&nbsp; <sup>3</sup>Hefei University of Technology  
 <sub><sup>\*</sup>Corresponding author · Released under [Absolute Tensor Field Lab](https://github.com/Absolute-Tensor-Field-Lab)</sub>
 
-[Project Website](https://absolute-tensor-field-lab.github.io/DEC-Bench/) · [Key Findings](#key-findings) · [20-Model Leaderboard](#20-model-leaderboard) · [Anchor Trap](#the-p05-anchor-trap) · [Citation](#citation)
+[Project Website](https://absolute-tensor-field-lab.github.io/DEC-Bench/) · [中文主页](https://absolute-tensor-field-lab.github.io/DEC-Bench/zh/) · [中文 README](README_zh.md) · [Key Findings](#key-findings) · [20-Model Leaderboard](#20-model-leaderboard) · [Citation](#citation)
 
 </div>
 

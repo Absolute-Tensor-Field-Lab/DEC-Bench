@@ -108,6 +108,16 @@
       transition: color 0.15s;
     }
     .nav-links a:hover { color: var(--slate); }
+    .lang-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--slate) !important;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .lang-pill:hover { border-color: var(--slate); background: var(--slate-bg); }
     .nav-cta {
       display: inline-flex;
       align-items: center;
@@ -729,6 +739,7 @@
         <a href="#figures">Figures</a>
         <a href="#benchmark">Benchmark</a>
         <a href="#citation">BibTeX</a>
+        <a class="lang-pill" href="zh/">中文</a>
         <a class="nav-cta" href="https://github.com/Absolute-Tensor-Field-Lab/DEC-Bench" target="_blank" rel="noopener">
           GitHub ↗
         </a>
