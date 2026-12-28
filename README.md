@@ -10,7 +10,7 @@
 
 **Songqi Kong**<sup>1</sup>, **Chenzhao Wang**<sup>2</sup>, **Qing Cai**<sup>3,\*</sup>
 
-<sup>1</sup>Ocean University of China &nbsp;·&nbsp; <sup>2</sup>Baidu &nbsp;·&nbsp; <sup>3</sup>Huazhong University of Science and Technology (HUST)  
+<sup>1</sup>Ocean University of China &nbsp;·&nbsp; <sup>2</sup>Baidu &nbsp;·&nbsp; <sup>3</sup>Hefei University of Technology  
 <sub><sup>\*</sup>Corresponding author · Released under [Absolute Tensor Field Lab](https://github.com/Absolute-Tensor-Field-Lab)</sub>
 
 [Project Website](https://absolute-tensor-field-lab.github.io/DEC-Bench/) · [Key Findings](#key-findings) · [20-Model Leaderboard](#20-model-leaderboard) · [Anchor Trap](#the-p05-anchor-trap) · [Citation](#citation)
