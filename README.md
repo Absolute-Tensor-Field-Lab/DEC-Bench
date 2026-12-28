@@ -8,7 +8,10 @@
 [![Cases](https://img.shields.io/badge/Cases-5%2C200%20Exact--Posterior-C48329?style=for-the-badge)](#benchmark-overview)
 [![License](https://img.shields.io/badge/Data-100%25%20Synthetic-525B66?style=for-the-badge)](#citation)
 
-**Absolute Tensor Field Lab**
+**Songqi Kong**<sup>1</sup>, **Chenzhao Wang**<sup>2</sup>, **Qing Cai**<sup>3,\*</sup>
+
+<sup>1</sup>Ocean University of China &nbsp;·&nbsp; <sup>2</sup>Baidu &nbsp;·&nbsp; <sup>3</sup>Huazhong University of Science and Technology (HUST)  
+<sub><sup>\*</sup>Corresponding author · Released under [Absolute Tensor Field Lab](https://github.com/Absolute-Tensor-Field-Lab)</sub>
 
 [Project Website](https://absolute-tensor-field-lab.github.io/DEC-Bench/) · [Key Findings](#key-findings) · [20-Model Leaderboard](#20-model-leaderboard) · [Anchor Trap](#the-p05-anchor-trap) · [Citation](#citation)
 
@@ -118,9 +121,9 @@ To publish the site at `https://absolute-tensor-field-lab.github.io/DEC-Bench/`:
 ## Citation
 
 ```bibtex
-@misc{decbench2026,
+@misc{kong2026decbench,
   title        = {{DEC-Bench}: Benchmarking the Decision Value of Probability Calibration},
-  author       = {{Absolute Tensor Field Lab}},
+  author       = {Kong, Songqi and Wang, Chenzhao and Cai, Qing},
   year         = {2026},
   howpublished = {\url{https://github.com/Absolute-Tensor-Field-Lab/DEC-Bench}}
 }

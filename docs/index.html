@@ -172,8 +172,38 @@
       max-width: 740px;
       margin: 0 auto 24px;
     }
+    .hero-authors {
+      margin: 0 auto 10px;
+      font-size: 1.04rem;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 22px;
+    }
+    .hero-authors sup {
+      color: var(--slate-light);
+      font-weight: 700;
+      font-size: 0.72em;
+      margin-left: 2px;
+    }
+    .hero-affils {
+      margin: 0 auto 10px;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px 18px;
+    }
+    .hero-affils sup {
+      color: var(--slate-light);
+      font-weight: 700;
+      margin-right: 2px;
+    }
     .hero-org {
-      font-size: 0.92rem;
+      font-size: 0.84rem;
       color: var(--ink-soft);
       font-weight: 500;
       margin-bottom: 26px;
@@ -715,8 +745,20 @@
         When a screening policy acts at a single cost-determined threshold, does better probability calibration actually improve decisions?
         DEC-Bench pairs exact finite-posterior targets with case-level four-cell regret decomposition across 20 commercial decision models and open-weight LLMs.
       </p>
+      <div class="hero-authors">
+        <span>Songqi Kong<sup>1</sup></span>
+        <span>Chenzhao Wang<sup>2</sup></span>
+        <span>Qing Cai<sup>3,*</sup></span>
+      </div>
+      <div class="hero-affils">
+        <span><sup>1</sup>Ocean University of China</span>
+        <span><sup>2</sup>Baidu</span>
+        <span><sup>3</sup>Huazhong University of Science and Technology (HUST)</span>
+      </div>
       <p class="hero-org">
-        Released by <a href="https://github.com/Absolute-Tensor-Field-Lab" target="_blank" rel="noopener">Absolute Tensor Field Lab</a>
+        <sup>*</sup>Corresponding author
+        &nbsp;·&nbsp;
+        <a href="https://github.com/Absolute-Tensor-Field-Lab" target="_blank" rel="noopener">Absolute Tensor Field Lab</a>
         &nbsp;·&nbsp;
         <a href="https://github.com/Absolute-Tensor-Field-Lab/DEC-Bench" target="_blank" rel="noopener">github.com/Absolute-Tensor-Field-Lab/DEC-Bench</a>
       </p>
@@ -963,9 +1005,9 @@
 
       <div class="code-box">
         <button class="copy-btn" id="copyBib">Copy BibTeX</button>
-<pre id="bibText">@misc{decbench2026,
+<pre id="bibText">@misc{kong2026decbench,
   title        = {{DEC-Bench}: Benchmarking the Decision Value of Probability Calibration},
-  author       = {{Absolute Tensor Field Lab}},
+  author       = {Kong, Songqi and Wang, Chenzhao and Cai, Qing},
   year         = {2026},
   howpublished = {\url{https://github.com/Absolute-Tensor-Field-Lab/DEC-Bench}}
 }</pre>
