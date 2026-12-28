@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEC-Bench — Benchmarking the Decision Value of Probability Calibration</title>
+  <meta name="description" content="DEC-Bench: Exact finite-posterior benchmarking and paired four-cell loss decomposition for probability calibration across 20 typed decision models and open-weight LLMs." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fafaf7;
+      --surface: #ffffff;
+      --surface-alt: #f4f3ee;
+      --border: #e5e2d9;
+      --border-strong: #d3cec2;
+      --ink: #1e232a;
+      --ink-muted: #525b66;
+      --ink-soft: #757f8a;
+
+      --slate: #2a4660;
+      --slate-light: #4d7193;
+      --slate-bg: #edf3f8;
+
+      --amber: #7a4d12;
+      --amber-accent: #c48329;
+      --amber-bg: #fbf5ec;
+
+      --sage: #27563c;
+      --sage-accent: #3e7558;
+      --sage-bg: #eef6f0;
+
+      --rose: #8f2d28;
+      --rose-accent: #b8443f;
+      --rose-bg: #fbeceb;
+
+      --radius: 14px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(26, 35, 48, 0.05), 0 8px 24px rgba(26, 35, 48, 0.04);
+      --shadow-hover: 0 4px 12px rgba(26, 35, 48, 0.08), 0 14px 32px rgba(26, 35, 48, 0.06);
+      --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Nav */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(250, 250, 247, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-size: 1.05rem;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, var(--slate), var(--slate-light));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink-muted);
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--slate); }
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--slate);
+      color: #fff !important;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: background 0.15s, transform 0.15s;
+    }
+    .nav-cta:hover { background: #1e354a; transform: translateY(-1px); }
+
+    /* Container & Sections */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    section {
+      padding: 56px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    section:last-of-type { border-bottom: none; }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 48px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(77, 113, 147, 0.08), transparent 46%),
+        radial-gradient(circle at 80% 10%, rgba(196, 131, 41, 0.07), transparent 42%);
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: var(--slate-bg);
+      color: var(--slate);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.1rem, 4.3vw, 3.35rem);
+      font-weight: 700;
+      line-height: 1.14;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      max-width: 900px;
+      margin: 0 auto 18px;
+    }
+    .hero h1 .accent { color: var(--slate); }
+    .hero-sub {
+      font-size: 1.08rem;
+      color: var(--ink-muted);
+      max-width: 740px;
+      margin: 0 auto 24px;
+    }
+    .hero-org {
+      font-size: 0.92rem;
+      color: var(--ink-soft);
+      font-weight: 500;
+      margin-bottom: 26px;
+    }
+    .hero-org a { color: var(--slate); text-decoration: none; font-weight: 600; }
+    .hero-org a:hover { text-decoration: underline; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 40px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      transition: all 0.16s ease;
+      cursor: pointer;
+    }
+    .btn:hover {
+      border-color: var(--slate);
+      color: var(--slate);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow);
+    }
+    .btn-primary {
+      background: var(--slate);
+      color: #fff;
+      border-color: var(--slate);
+    }
+    .btn-primary:hover {
+      background: #1f364b;
+      color: #fff;
+      border-color: #1f364b;
+    }
+
+    /* Stat Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 36px;
+      text-align: left;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--slate);
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .kpi-val.rose { color: var(--rose); }
+    .kpi-val.sage { color: var(--sage); }
+    .kpi-val.amber { color: var(--amber); }
+    .kpi-label {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+
+    /* Figure Frame */
+    .fig-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      text-align: left;
+    }
+    .fig-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      cursor: zoom-in;
+    }
+    .fig-cap {
+      margin-top: 14px;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+    .fig-cap strong { color: var(--ink); }
+
+    /* Section Headings */
+    .sec-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--slate-light);
+      margin-bottom: 6px;
+    }
+    .sec-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.55rem, 2.8vw, 2.15rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+    .sec-lead {
+      font-size: 1rem;
+      color: var(--ink-muted);
+      max-width: 780px;
+      margin-bottom: 28px;
+    }
+
+    /* Findings Grid */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .finding-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 28px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .finding-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+    }
+    .finding-card.amber::before { background: var(--amber-accent); }
+    .finding-card.rose::before { background: var(--rose-accent); }
+    .finding-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+    .finding-card.amber .finding-tag { background: var(--amber-bg); color: var(--amber); }
+    .finding-card.rose .finding-tag { background: var(--rose-bg); color: var(--rose); }
+    .finding-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.32rem;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+    .finding-card p {
+      font-size: 0.93rem;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+    }
+    .metric-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .mpill {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .mpill.rose { background: var(--rose-bg); color: var(--rose); border-color: #ebc6c4; }
+    .mpill.sage { background: var(--sage-bg); color: var(--sage); border-color: #c5dfc9; }
+    .mpill.amber { background: var(--amber-bg); color: var(--amber); border-color: #ebd7b8; }
+
+    /* Leaderboard */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .filter-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-btn:hover { border-color: var(--slate); color: var(--slate); }
+    .filter-btn.active {
+      background: var(--slate);
+      border-color: var(--slate);
+      color: #fff;
+    }
+    .search-input {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 0.86rem;
+      color: var(--ink);
+      min-width: 210px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--slate); }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+    table.lb {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    table.lb thead th {
+      background: var(--surface-alt);
+      color: var(--slate);
+      font-weight: 600;
+      text-align: right;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.12s;
+    }
+    table.lb thead th:first-child { text-align: left; }
+    table.lb thead th:hover { background: #eae8e0; }
+    table.lb thead th .sort-ind {
+      display: inline-block;
+      margin-left: 4px;
+      opacity: 0.4;
+      font-size: 0.72rem;
+    }
+    table.lb thead th.sorted .sort-ind { opacity: 1; color: var(--slate); }
+    table.lb tbody td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #efede7;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      white-space: nowrap;
+    }
+    table.lb tbody td:first-child {
+      text-align: left;
+      font-family: var(--font-sans);
+    }
+    table.lb tbody tr:hover { background: #faf9f5; }
+    table.lb tbody tr.row-rev { background: var(--rose-bg); }
+    table.lb tbody tr.row-rev:hover { background: #f8dfdd; }
+    table.lb tfoot td {
+      padding: 12px 14px;
+      background: var(--slate-bg);
+      color: var(--slate);
+      font-weight: 700;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      text-align: right;
+      border-top: 2px solid #cbd9e6;
+      white-space: nowrap;
+    }
+    table.lb tfoot td:first-child {
+      text-align: left;
+      font-family: var(--font-sans);
+    }
+    .model-name { font-weight: 600; color: var(--ink); }
+    .model-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-left: 7px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      vertical-align: middle;
+    }
+    .badge-typed { background: var(--slate-bg); color: var(--slate); }
+    .badge-open { background: var(--amber-bg); color: var(--amber); }
+    .badge-rev { background: var(--rose); color: #fff; }
+    .num-rose { color: var(--rose); font-weight: 700; }
+    .num-sage { color: var(--sage); font-weight: 700; }
+    .ci-sub { color: var(--ink-soft); font-size: 0.78rem; }
+
+    /* Anchor Trap Explorer */
+    .prior-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .prior-tab {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .prior-tab span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 500;
+      opacity: 0.8;
+    }
+    .prior-tab.active {
+      background: var(--slate);
+      border-color: var(--slate);
+      color: #fff;
+      box-shadow: var(--shadow);
+    }
+    .prior-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .prior-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .prior-card.bad { border-color: #e6b9b6; background: var(--rose-bg); }
+    .prior-card.good { border-color: #b7d8be; background: var(--sage-bg); }
+    .prior-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .prior-card-title { font-weight: 700; font-size: 0.95rem; color: var(--ink); }
+    .prior-rev-badge {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid var(--border);
+    }
+    .prior-card.bad .prior-rev-badge { color: var(--rose); border-color: #dfa9a5; }
+    .prior-card.good .prior-rev-badge { color: var(--sage); border-color: #a8cfa9; }
+    .prior-big {
+      font-family: var(--font-mono);
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .prior-card.bad .prior-big { color: var(--rose); }
+    .prior-card.good .prior-big { color: var(--sage); }
+    .prior-ci {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin: 4px 0 12px;
+    }
+    .prior-subrow {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      padding-top: 8px;
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
+      font-family: var(--font-mono);
+    }
+
+    /* Figures Gallery */
+    .fig-stack {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    /* Benchmark Specs Grid */
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .spec-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+    .spec-card h4 {
+      font-size: 0.96rem;
+      color: var(--slate);
+      margin-bottom: 6px;
+    }
+    .spec-card p {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    /* Code & BibTeX */
+    .code-box {
+      position: relative;
+      background: #1c242d;
+      color: #e9eef3;
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.6;
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+    .copy-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.18); }
+
+    /* Footer */
+    footer {
+      padding: 36px 0 48px;
+      text-align: center;
+      color: var(--ink-soft);
+      font-size: 0.86rem;
+    }
+    footer a { color: var(--slate); text-decoration: none; font-weight: 600; }
+    footer a:hover { text-decoration: underline; }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 20, 28, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 999;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 92vh;
+      border-radius: 10px;
+      background: #fff;
+      padding: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid, .two-col, .prior-grid, .spec-grid { grid-template-columns: 1fr 1fr; }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 600px) {
+      .kpi-grid, .two-col, .prior-grid, .spec-grid { grid-template-columns: 1fr; }
+      .hero { padding: 40px 0 32px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark">DEC</span>
+        <span>DEC-Bench</span>
+      </a>
+      <div class="nav-links">
+        <a href="#findings">Key Findings</a>
+        <a href="#leaderboard">Leaderboard</a>
+        <a href="#anchor-trap">Anchor Trap</a>
+        <a href="#figures">Figures</a>
+        <a href="#benchmark">Benchmark</a>
+        <a href="#citation">BibTeX</a>
+        <a class="nav-cta" href="https://github.com/Absolute-Tensor-Field-Lab/DEC-Bench" target="_blank" rel="noopener">
+          GitHub ↗
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header id="top" class="hero">
+    <div class="container">
+      <div class="eyebrow">DEC-Bench · Decision-Exact Calibration Benchmark</div>
+      <h1><span class="accent">DEC-Bench</span>: Benchmarking the Decision Value of Probability Calibration</h1>
+      <p class="hero-sub">
+        When a screening policy acts at a single cost-determined threshold, does better probability calibration actually improve decisions?
+        DEC-Bench pairs exact finite-posterior targets with case-level four-cell regret decomposition across 20 commercial decision models and open-weight LLMs.
+      </p>
+      <p class="hero-org">
+        Released by <a href="https://github.com/Absolute-Tensor-Field-Lab" target="_blank" rel="noopener">Absolute Tensor Field Lab</a>
+        &nbsp;·&nbsp;
+        <a href="https://github.com/Absolute-Tensor-Field-Lab/DEC-Bench" target="_blank" rel="noopener">github.com/Absolute-Tensor-Field-Lab/DEC-Bench</a>
+      </p>
+
+      <div class="btn-row">
+        <a class="btn btn-primary" href="https://github.com/Absolute-Tensor-Field-Lab/DEC-Bench" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          Code &amp; Data on GitHub
+        </a>
+        <a class="btn" href="#leaderboard">20-Model Leaderboard</a>
+        <a class="btn" href="#anchor-trap">Explore Anchor Trap</a>
+        <a class="btn" href="#citation">Cite DEC-Bench</a>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-val">5,200</div>
+          <div class="kpi-label">Synthetic rule cases across 6 families with exact rational posteriors <em>q</em> ∈ ℚ</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">20 / 18</div>
+          <div class="kpi-label">Models across 18 providers: 15 typed decision models + 5 open-weight LLMs (52,000 paired evals)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val amber">97.4%</div>
+          <div class="kpi-label">Net Brier drop on moderate-sharpness models (<em>T</em> ≤ 3.5) coming from unchanged decisions</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val rose">14/20 → <span style="color: var(--sage);">0/20</span></div>
+          <div class="kpi-label">In-distribution reversals at <em>π</em> = 5% under temperature scaling, eliminated by Platt intercept</div>
+        </div>
+      </div>
+
+      <!-- Hero Overview Figure -->
+      <div class="fig-card">
+        <img src="assets/fig1_overview.png" alt="DEC-Bench overview: exact finite-posterior framework, sharpness divide, and rare-positive anchor trap" class="zoomable" />
+        <p class="fig-cap">
+          <strong>Overview of DEC-Bench.</strong> Each uncertain task specifies ten mutually exclusive weighted completions of a partially observed record, giving an exact rational posterior <em>q</em> and exact expected cost for every action before any label is sampled. Paired four-cell decomposition separates unchanged-decision Brier gains from threshold-crossing decision fixes and mistakes at a 10:1 cost ratio (<em>t</em> = 1/11 ≈ 9.1%).
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Key Findings -->
+  <section id="findings">
+    <div class="container">
+      <div class="sec-eyebrow">Core Empirical Mechanisms</div>
+      <h2 class="sec-title">Two Sharp Failures of Aggregate Calibration Metrics</h2>
+      <p class="sec-lead">
+        Brier score averages decision regret uniformly across all thresholds <em>t</em> ∈ [0, 1], whereas deployed screening policies act at one cost-determined cutoff. Evaluating 52,000 paired uncertain cases with zero missingness uncovers two clean regimes.
+      </p>
+
+      <div class="two-col">
+        <div class="finding-card amber">
+          <span class="finding-tag">MECHANISM 1 · BALANCED PRIORS (π = 50%)</span>
+          <h3>The Pre-Calibration Sharpness Divide</h3>
+          <p>
+            Decision value splits sharply by pre-calibration sharpness <em>T</em>, not closed-versus-open architecture.
+            Among the 8 moderately calibrated typed models (<em>T</em> ≤ 3.5, 12,800 pairs), <strong>95.1% of decisions never change</strong> yet carry <strong>97.4% of the net Brier reduction</strong>. On the 4.9% that flip, temperature scaling breaks nearly twice as many decisions as it fixes (397 broken vs. 226 fixed) and triggers a statistically significant joint reversal on <strong>SubQ-Snap</strong>.
+          </p>
+          <p>
+            Among the 10 severely overconfident models (<em>T</em> &gt; 5, 16,000 pairs), raw probabilities collapse near 0 or 1, so temperature scaling flips 23.7% of actions and rescues 2,627 expensive misses against 1,172 cheap boundary errors—a <strong>27× savings-to-loss ratio</strong>.
+          </p>
+          <div class="metric-pill-row">
+            <span class="mpill amber">T ≤ 3.5: 95.1% unchanged</span>
+            <span class="mpill rose">SubQ-Snap: ΔR₁₀ = +0.0175*</span>
+            <span class="mpill sage">T &gt; 5: 15,141 saved vs. 551 lost</span>
+          </div>
+        </div>
+
+        <div class="finding-card rose">
+          <span class="finding-tag">MECHANISM 2 · RARE-POSITIVE SCREENING (π = 5%–10%)</span>
+          <h3>The In-Distribution <em>p</em> = 0.5 Anchor Trap</h3>
+          <p>
+            Single-parameter temperature scaling σ(logit(<em>p</em>)/<em>T</em>) pins its fixed point at <em>p</em> = 0.5.
+            When a model is overconfident (<em>T</em> &gt; 1), every probability below 0.5 is pulled strictly upward toward 0.5. Under realistic rare-positive priors (<em>π</em> = 5%, <em>r</em> = 10, <em>t</em> = 9.1%), softening low probabilities floods the cutoff with false alarms—causing a statistically significant joint reversal across <strong>all 20 models</strong> even when refitted strictly <strong>in-distribution with zero prior shift</strong>.
+          </p>
+          <p>
+            Adding a single free intercept via <strong>Platt scaling</strong> σ(<em>a</em>·logit(<em>p</em>) + <em>b</em>) unpins the midpoint anchor, eliminating every reversal (<strong>14/20 → 0/20</strong>) and swinging 20-model regret from +0.0457 to <strong>−0.3331</strong>.
+          </p>
+          <div class="metric-pill-row">
+            <span class="mpill rose">Temp in-dist: +0.0457* (14/20 hurt)</span>
+            <span class="mpill sage">Platt in-dist: −0.3331 (0/20 hurt)</span>
+            <span class="mpill">Zero prior shift</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive 20-Model Leaderboard -->
+  <section id="leaderboard">
+    <div class="container">
+      <div class="sec-eyebrow">Interactive 20-Model Evaluation</div>
+      <h2 class="sec-title">Primary Benchmark Results (<em>n</em> = 1,600, <em>r</em> = 10, <em>t</em> = 1/11)</h2>
+      <p class="sec-lead">
+        All 20 models across 18 providers evaluated on the exact same 1,600 regular test cases after dev-only temperature fitting (<em>n</em><sub>dev</sub> = 400). Click any column header to sort or filter by paradigm and sharpness regime.
+      </p>
+
+      <div class="controls-row">
+        <div class="pill-group" id="filterPills">
+          <button class="filter-btn active" data-filter="all">All 20 Models</button>
+          <button class="filter-btn" data-filter="typed">Typed Decision (15)</button>
+          <button class="filter-btn" data-filter="open">Open-Weight LLMs (5)</button>
+          <button class="filter-btn" data-filter="moderate">Moderate T ≤ 3.5 (8)</button>
+          <button class="filter-btn" data-filter="severe">Severe T &gt; 5 (10)</button>
+        </div>
+        <input type="text" id="modelSearch" class="search-input" placeholder="Filter by model or provider…" aria-label="Filter models" />
+      </div>
+
+      <div class="table-wrap">
+        <table class="lb" id="lbTable">
+          <thead>
+            <tr>
+              <th data-col="name">Model <span class="sort-ind">↕</span></th>
+              <th data-col="T" class="sorted">T <span class="sort-ind">↑</span></th>
+              <th data-col="unch_pct">Unch. % <span class="sort-ind">↕</span></th>
+              <th data-col="db">ΔB<sub>ex</sub> <span class="sort-ind">↕</span></th>
+              <th data-col="dr">ΔR<sub>10</sub> [97.5% CI] <span class="sort-ind">↕</span></th>
+              <th data-col="fixed">Fix / Brk <span class="sort-ind">↕</span></th>
+              <th data-col="save">Save / Cost <span class="sort-ind">↕</span></th>
+            </tr>
+          </thead>
+          <tbody id="lbBody"></tbody>
+          <tfoot id="lbFoot"></tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Anchor Trap Explorer -->
+  <section id="anchor-trap">
+    <div class="container">
+      <div class="sec-eyebrow">Interactive Prior Sweep</div>
+      <h2 class="sec-title">Rare-Positive <em>p</em> = 0.5 Anchor Trap Explorer</h2>
+      <p class="sec-lead">
+        Select a positive base rate <em>π</em> to compare single-parameter temperature scaling against two-parameter Platt scaling across all 20 models (importance-reweighted test, 10,000 weighted paired bootstrap resamples, <em>r</em> = 10).
+      </p>
+
+      <div class="prior-tabs" id="priorTabs">
+        <button class="prior-tab active" data-pi="5">π = 5%<span>ESS 430 · Rare screening</span></button>
+        <button class="prior-tab" data-pi="10">π = 10%<span>ESS 645 · Low base rate</span></button>
+        <button class="prior-tab" data-pi="20">π = 20%<span>ESS 930 · Moderate skew</span></button>
+        <button class="prior-tab" data-pi="50">π = 50%<span>ESS 1,600 · Balanced prior</span></button>
+      </div>
+
+      <div class="prior-grid" id="priorCards"></div>
+    </div>
+  </section>
+
+  <!-- Visual Figures -->
+  <section id="figures">
+    <div class="container">
+      <div class="sec-eyebrow">Publication Figures</div>
+      <h2 class="sec-title">Sharpness Divide, Anchor Trap, Transfer &amp; Order Bias</h2>
+      <p class="sec-lead">Click any figure to open a full-resolution preview.</p>
+
+      <div class="fig-stack">
+        <div class="fig-card">
+          <img src="assets/fig2_sharpness_divide.png" alt="The sharpness divide across 20 models" class="zoomable" />
+          <p class="fig-cap">
+            <strong>Figure 2 — The sharpness divide across 20 models (<em>n</em> = 1,600, <em>r</em> = 10).</strong> Left: fitted temperature <em>T</em> versus regret change ΔR<sub>10</sub> with 97.5% paired CIs; moderate-sharpness models cluster near zero or reverse (SubQ-Snap significant reversal), while severely overconfident models capture large savings. Right: share of net Brier reduction carried by unchanged versus changed actions.
+          </p>
+        </div>
+
+        <div class="fig-card">
+          <img src="assets/fig3_anchor_trap.png" alt="The p=0.5 anchor trap and dev sample-size curve" class="zoomable" />
+          <p class="fig-cap">
+            <strong>Figure 3 — The <em>p</em> = 0.5 anchor trap and dev sample-size learning curve.</strong> Left: 20-model macro ΔR<sub>10</sub> as base rate <em>π</em> drops from 50% to 5%; in-distribution temperature scaling significantly worsens regret at <em>π</em> = 10% and 5%, whereas Platt scaling eliminates every reversal. Right: increasing <em>n</em><sub>dev</sub> from 40 to 400 removes small-sample isotonic overfitting while leaving balanced-prior Brier–regret misalignment intact.
+          </p>
+        </div>
+
+        <div class="fig-card">
+          <img src="assets/fig4_transfer_order.png" alt="Held-out family transfer and option-order sensitivity" class="zoomable" />
+          <p class="fig-cap">
+            <strong>Figure 4 — Held-out transfer across 20 models and option-order bias across 10 models.</strong> Left: exact zero-flip transfer occurs in exactly 20/40 unseen model–family cells on Booking Feasibility and Ledger Reconciliation (<em>n</em> = 300 each). Right: reversing [Yes, No] to [No, Yes] on deterministic E1 cases flips ≤ 2.5% of actions on four of five typed decision models, versus 7.8%–72.8% across all five open-weight LLMs.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Benchmark Anatomy -->
+  <section id="benchmark">
+    <div class="container">
+      <div class="sec-eyebrow">Benchmark Construction &amp; Audits</div>
+      <h2 class="sec-title">Exact Finite Posteriors, Mirror Pairing &amp; Zero-Leakage Guarantee</h2>
+      <p class="sec-lead">
+        DEC-Bench is built from six programmatic rule families with an independent visible-text solver and gated statistical leakage checks so every probability error and expected decision cost is exact in rational arithmetic.
+      </p>
+
+      <div class="spec-grid">
+        <div class="spec-card">
+          <h4>Exact Rational Posterior Grid</h4>
+          <p>Every 20-case E2 block covers the symmetric grid 100<em>q</em> ∈ {1, 2, 5, 8, 9, 11, 15, 25, 45, 49, 51, 55, 75, 85, 89, 91, 92, 95, 98, 99} using 10 weighted scenarios summing to 100%.</p>
+        </div>
+        <div class="spec-card">
+          <h4>Mirror Pairs &amp; Leakage Audit</h4>
+          <p>Complementary targets (<em>k</em>%, 100−<em>k</em>%) share identical sorted weight multisets and randomized slots. All 30 Holm–Bonferroni leakage tests pass (max AUC = 0.5359 ≤ 0.55, min <em>p</em><sub>Holm</sub> = 0.4299).</p>
+        </div>
+        <div class="spec-card">
+          <h4>100% Solver &amp; Logprob Integrity</h4>
+          <p>Independent solver achieves 0 mismatches across 5,200 benchmark + 24,000 stress-test cases. All 13,000 open-weight LLM calls preserve 99.94%–100.00% Yes+No mass (min 98.67%, zero censoring).</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="lb">
+          <thead>
+            <tr>
+              <th style="cursor:default;">Task Family</th>
+              <th style="cursor:default;">Dev</th>
+              <th style="cursor:default;">Test</th>
+              <th style="cursor:default;">Held-out</th>
+              <th style="cursor:default; text-align:left;">Decision Question</th>
+              <th style="cursor:default; text-align:left;">Uncertain E2 Input</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Access Control</strong></td><td>100</td><td>400</td><td>0</td><td style="text-align:left; font-family:var(--font-sans);">Is the requested action permitted?</td><td style="text-align:left; font-family:var(--font-sans);">Policy entry</td></tr>
+            <tr><td><strong>Event Counting</strong></td><td>100</td><td>400</td><td>0</td><td style="text-align:left; font-family:var(--font-sans);">Does the event count meet the stated condition?</td><td style="text-align:left; font-family:var(--font-sans);">Log entry</td></tr>
+            <tr><td><strong>Eligibility Screening</strong></td><td>100</td><td>400</td><td>0</td><td style="text-align:left; font-family:var(--font-sans);">Does the record satisfy all criteria?</td><td style="text-align:left; font-family:var(--font-sans);">Numeric attribute</td></tr>
+            <tr><td><strong>Inventory Availability</strong></td><td>100</td><td>400</td><td>0</td><td style="text-align:left; font-family:var(--font-sans);">Can usable stock meet both quantity requirements?</td><td style="text-align:left; font-family:var(--font-sans);">Inventory event</td></tr>
+            <tr><td><strong>Booking Feasibility</strong> <span class="model-meta badge-open">Held-out</span></td><td>0</td><td>0</td><td>300</td><td style="text-align:left; font-family:var(--font-sans);">Is the requested time slot valid and conflict-free?</td><td style="text-align:left; font-family:var(--font-sans);">Requested interval</td></tr>
+            <tr><td><strong>Ledger Reconciliation</strong> <span class="model-meta badge-open">Held-out</span></td><td>0</td><td>0</td><td>300</td><td style="text-align:left; font-family:var(--font-sans);">Does the ledger support the claimed closing balance?</td><td style="text-align:left; font-family:var(--font-sans);">Transaction</td></tr>
+          </tbody>
+          <tfoot>
+            <tr><td>Total per Module (E1 Deterministic + E2 Uncertain = 5,200)</td><td>400</td><td>1,600</td><td>600</td><td colspan="2" style="text-align:left; font-family:var(--font-sans);">Zero overlap with prior RU-v1 diagnostic suite</td></tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Citation & Quickstart -->
+  <section id="citation">
+    <div class="container">
+      <div class="sec-eyebrow">Citation &amp; Reproducibility</div>
+      <h2 class="sec-title">Cite DEC-Bench</h2>
+      <p class="sec-lead">
+        All synthetic generators, independent solvers, exact rational evaluation pipelines, and analysis scripts are released in the official repository.
+      </p>
+
+      <div class="code-box">
+        <button class="copy-btn" id="copyBib">Copy BibTeX</button>
+<pre id="bibText">@misc{decbench2026,
+  title        = {{DEC-Bench}: Benchmarking the Decision Value of Probability Calibration},
+  author       = {{Absolute Tensor Field Lab}},
+  year         = {2026},
+  howpublished = {\url{https://github.com/Absolute-Tensor-Field-Lab/DEC-Bench}}
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p>
+        <strong>DEC-Bench</strong> · <a href="https://github.com/Absolute-Tensor-Field-Lab/DEC-Bench" target="_blank" rel="noopener">Absolute Tensor Field Lab</a>
+        &nbsp;·&nbsp; All synthetic tasks contain no personal data, sensitive logs, or model weights.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-label="Image preview">
+    <img id="lightboxImg" src="" alt="Expanded figure" />
+  </div>
+
+  <script>
+    // Ground-truth verified 20-model metrics (n=1,600 regular test, n_dev=400, r=10, t=1/11)
+    const MODELS = [
+      { name: "MS-Dec-1.1",   id: "microsoft/microsoft-decision-1.1",        provider: "Microsoft",    group: "typed", regime: "moderate",   T: 1.003,  unch_pct: 99.9, db:  0.00001, dr: -0.00562, dr_ci: [-0.01619,  0.00000], fixed:   2, broken:   0, save:    9.0, cost:   0.0, sig_rev: false, pt_rev: false },
+      { name: "Jev-1.16",     id: "typesafe/jev-1.16",                       provider: "TypeSafe",     group: "typed", regime: "moderate",   T: 1.321,  unch_pct: 94.8, db: -0.00317, dr: -0.00856, dr_ci: [-0.02047,  0.00130], fixed:  36, broken:  47, save:   29.6, cost:  15.9, sig_rev: false, pt_rev: false },
+      { name: "Gemini-Dec-2", id: "google/gemini-decision-2",                provider: "Google",       group: "typed", regime: "moderate",   T: 1.682,  unch_pct: 85.7, db: -0.01261, dr:  0.01174, dr_ci: [-0.00654,  0.02838], fixed:  66, broken: 163, save:   55.0, cost:  73.8, sig_rev: false, pt_rev: true  },
+      { name: "Liquid-d1.3",  id: "liquid/d1.3",                             provider: "LiquidAI",     group: "typed", regime: "moderate",   T: 2.462,  unch_pct: 96.1, db: -0.01799, dr: -0.10129, dr_ci: [-0.15378, -0.05454], fixed:  38, broken:  25, save:  177.1, cost:  15.0, sig_rev: false, pt_rev: false },
+      { name: "SubQ-Snap",    id: "subquadratic/subq-snap-1.3",              provider: "Subquadratic", group: "typed", regime: "moderate",   T: 2.551,  unch_pct: 94.2, db: -0.01176, dr:  0.01749, dr_ci: [ 0.00029,  0.03146], fixed:  19, broken:  73, save:   20.9, cost:  48.9, sig_rev: true,  pt_rev: true  },
+      { name: "Liquid-Ultra", id: "liquid/d1.3-ultra",                       provider: "LiquidAI",     group: "typed", regime: "moderate",   T: 2.592,  unch_pct: 94.3, db: -0.01548, dr: -0.13143, dr_ci: [-0.18832, -0.08117], fixed:  53, broken:  38, save:  230.9, cost:  20.6, sig_rev: false, pt_rev: false },
+      { name: "pplx-Decider", id: "perplexity/pplx-decider-v1.3:free",       provider: "Perplexity",   group: "typed", regime: "moderate",   T: 3.103,  unch_pct: 97.0, db: -0.02755, dr:  0.00477, dr_ci: [-0.01681,  0.02096], fixed:   7, broken:  41, save:   22.7, cost:  30.3, sig_rev: false, pt_rev: true  },
+      { name: "GPT-6-Luna",   id: "openai/gpt-6-luna-decisions",             provider: "OpenAI",       group: "typed", regime: "moderate",   T: 3.370,  unch_pct: 99.1, db: -0.01042, dr: -0.01036, dr_ci: [-0.03016,  0.00426], fixed:   5, broken:  10, save:   24.7, cost:   8.1, sig_rev: false, pt_rev: false },
+      { name: "Morph-Reflex", id: "morph/reflex",                            provider: "Morph",        group: "typed", regime: "transition", T: 3.987,  unch_pct: 90.2, db: -0.03677, dr: -0.32950, dr_ci: [-0.42546, -0.24280], fixed:  95, broken:  62, save:  560.9, cost:  33.7, sig_rev: false, pt_rev: false },
+      { name: "Elephant-1",   id: "baseten/elephant-1",                      provider: "Baseten",      group: "typed", regime: "severe",     T: 5.216,  unch_pct: 95.8, db: -0.04357, dr: -0.11041, dr_ci: [-0.16641, -0.06185], fixed:  36, broken:  31, save:  193.2, cost:  16.6, sig_rev: false, pt_rev: false },
+      { name: "Celeris-1.1",  id: "celeris/celeris-1.1-decision",            provider: "Celeris",      group: "typed", regime: "severe",     T: 6.089,  unch_pct: 88.6, db: -0.07161, dr: -0.37877, dr_ci: [-0.47323, -0.29212], fixed: 116, broken:  67, save:  641.1, cost:  35.1, sig_rev: false, pt_rev: false },
+      { name: "Clef-Flash",   id: "cloudflare/clef-flash",                   provider: "Cloudflare",   group: "typed", regime: "severe",     T: 7.751,  unch_pct: 60.1, db: -0.07647, dr: -1.37444, dr_ci: [-1.53857, -1.21088], fixed: 408, broken: 231, save: 2309.4, cost: 110.3, sig_rev: false, pt_rev: false },
+      { name: "Span-02",      id: "respan/span-02",                          provider: "Respan",       group: "typed", regime: "severe",     T: 11.988, unch_pct: 61.9, db: -0.10274, dr: -1.45396, dr_ci: [-1.61117, -1.30108], fixed: 424, broken: 186, save: 2415.3, cost:  89.0, sig_rev: false, pt_rev: false },
+      { name: "Nemotron-8B",  id: "nvidia/nemotron-3.5-decision-8b",         provider: "NVIDIA",       group: "typed", regime: "severe",     T: 12.703, unch_pct: 87.8, db: -0.10549, dr: -0.57848, dr_ci: [-0.68365, -0.47675], fixed: 152, broken:  43, save:  944.4, cost:  18.8, sig_rev: false, pt_rev: false },
+      { name: "Solar-Decide", id: "upstage/solar-decide",                    provider: "Upstage",      group: "typed", regime: "severe",     T: 14.593, unch_pct: 68.6, db: -0.10982, dr: -1.23993, dr_ci: [-1.39734, -1.08679], fixed: 361, broken: 141, save: 2049.8, cost:  65.9, sig_rev: false, pt_rev: false },
+      { name: "Mistral-NeMo", id: "mistralai/mistral-nemo",                  provider: "Mistral",      group: "open",  regime: "transition", T: 4.419,  unch_pct: 99.6, db: -0.01593, dr: -0.00319, dr_ci: [-0.01156,  0.00175], fixed:   3, broken:   3, save:    6.8, cost:   1.7, sig_rev: false, pt_rev: false },
+      { name: "Qwen3-80B",    id: "qwen/qwen3-next-80b-a3b-instruct",        provider: "Qwen",         group: "open",  regime: "severe",     T: 7.529,  unch_pct: 64.1, db: -0.09873, dr: -1.28706, dr_ci: [-1.45604, -1.12672], fixed: 376, broken: 198, save: 2153.2, cost:  93.9, sig_rev: false, pt_rev: false },
+      { name: "Mistral-24B",  id: "mistralai/mistral-small-3.2-24b-instruct",provider: "Mistral",      group: "open",  regime: "severe",     T: 17.364, unch_pct: 93.4, db: -0.06868, dr: -0.25743, dr_ci: [-0.33922, -0.18104], fixed:  75, broken:  30, save:  426.4, cost:  14.5, sig_rev: false, pt_rev: false },
+      { name: "Gemma-3-27B",  id: "google/gemma-3-27b-it",                   provider: "Google",       group: "open",  regime: "severe",     T: 20.000, unch_pct: 42.6, db: -0.18573, dr: -2.42663, dr_ci: [-2.63462, -2.21974], fixed: 674, broken: 245, save: 3989.9, cost: 107.3, sig_rev: false, pt_rev: false },
+      { name: "Llama-3.1-8B", id: "meta-llama/llama-3.1-8b-instruct",        provider: "Meta",         group: "open",  regime: "severe",     T: 20.000, unch_pct: 99.7, db: -0.05495, dr: -0.01166, dr_ci: [-0.02606, -0.00041], fixed:   5, broken:   0, save:   18.6, cost:   0.0, sig_rev: false, pt_rev: false }
+    ];
+
+    const PRIOR_DATA = {
+      5: [
+        { title: "Temp (Balanced Dev)", style: "bad",  dr: "+0.1062", ci: "[+0.0922, +0.1201]", db: "-0.0122", typed: "+0.1048", open: "+0.1103", rev: "12 / 20 rev." },
+        { title: "Temp (In-Dist. Dev)", style: "bad",  dr: "+0.0457*", ci: "[+0.0371, +0.0545]", db: "-0.0352", typed: "+0.0471*", open: "+0.0417*", rev: "14 / 20 rev." },
+        { title: "Platt (In-Dist. Dev)", style: "good", dr: "-0.3331", ci: "[-0.3658, -0.2973]", db: "-0.1845", typed: "-0.3309", open: "-0.3397", rev: "0 / 20 rev." }
+      ],
+      10: [
+        { title: "Temp (Balanced Dev)", style: "bad",  dr: "+0.0187*", ci: "[+0.0038, +0.0332]", db: "-0.0206", typed: "+0.0265*", open: "-0.0046", rev: "11 / 20 rev." },
+        { title: "Temp (In-Dist. Dev)", style: "bad",  dr: "+0.0141*", ci: "[+0.0024, +0.0255]", db: "-0.0382", typed: "+0.0217*", open: "-0.0087", rev: "10 / 20 rev." },
+        { title: "Platt (In-Dist. Dev)", style: "good", dr: "-0.0142", ci: "[-0.0224, -0.0060]", db: "-0.1570", typed: "-0.0153", open: "-0.0110", rev: "6 / 20 rev." }
+      ],
+      20: [
+        { title: "Temp (In-Dist. Dev)", style: "",     dr: "-0.1152", ci: "[-0.1361, -0.0952]", db: "-0.0407", typed: "-0.0841", open: "-0.2083", rev: "4 / 20 rev." },
+        { title: "Platt (In-Dist. Dev)", style: "good", dr: "-0.1220", ci: "[-0.1417, -0.1035]", db: "-0.1066", typed: "-0.0926", open: "-0.2104", rev: "4 / 20 rev." },
+        { title: "Effective Sample Size", style: "",   dr: "930",     ci: "Exact exp-tilt weights", db: "π = 20%", typed: "r = 10", open: "t = 9.1%", rev: "No shift" }
+      ],
+      50: [
+        { title: "Temp (In-Dist. Dev)", style: "good", dr: "-0.4837", ci: "[-0.5192, -0.4478]", db: "-0.0535", typed: "-0.3793", open: "-0.7972", rev: "3 / 20 rev." },
+        { title: "Platt (In-Dist. Dev)", style: "",    dr: "-0.4823", ci: "[-0.5175, -0.4466]", db: "-0.0556", typed: "-0.3773", open: "-0.7972", rev: "4 / 20 rev." },
+        { title: "Isotonic (PAV, n=400)", style: "",   dr: "-0.4778", ci: "Better Brier, flat regret", db: "-0.0564", typed: "n_dev = 400", open: "32k pairs", rev: "Balanced" }
+      ]
+    };
+
+    let currentFilter = "all";
+    let currentSort = { col: "T", asc: true };
+    let searchTerm = "";
+
+    function fmtSigned(v, dec = 4) {
+      return (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(dec);
+    }
+    function fmtCI(ci) {
+      const a = (ci[0] >= 0 ? "+" : "−") + Math.abs(ci[0]).toFixed(4);
+      const b = (ci[1] >= 0 ? "+" : "−") + Math.abs(ci[1]).toFixed(4);
+      return `[${a}, ${b}]`;
+    }
+
+    function renderLeaderboard() {
+      const tbody = document.getElementById("lbBody");
+      const tfoot = document.getElementById("lbFoot");
+      let rows = MODELS.filter(m => {
+        if (currentFilter === "typed" && m.group !== "typed") return false;
+        if (currentFilter === "open" && m.group !== "open") return false;
+        if (currentFilter === "moderate" && m.regime !== "moderate") return false;
+        if (currentFilter === "severe" && m.regime !== "severe") return false;
+        if (searchTerm) {
+          const q = searchTerm.toLowerCase();
+          return m.name.toLowerCase().includes(q) || m.provider.toLowerCase().includes(q) || m.id.toLowerCase().includes(q);
+        }
+        return true;
+      });
+
+      rows.sort((a, b) => {
+        const va = a[currentSort.col], vb = b[currentSort.col];
+        if (typeof va === "string") return currentSort.asc ? va.localeCompare(vb) : vb.localeCompare(va);
+        return currentSort.asc ? va - vb : vb - va;
+      });
+
+      tbody.innerHTML = rows.map(m => {
+        const drCls = m.sig_rev || m.pt_rev ? "num-rose" : (m.dr <= -1.0 ? "num-sage" : "");
+        const typeBadge = m.group === "typed"
+          ? `<span class="model-meta badge-typed">Typed</span>`
+          : `<span class="model-meta badge-open">Open</span>`;
+        const revBadge = m.sig_rev ? `<span class="model-meta badge-rev">Sig. Rev.*</span>` : "";
+        return `
+          <tr class="${m.sig_rev ? "row-rev" : ""}">
+            <td><span class="model-name" title="${m.id}">${m.name}</span>${typeBadge}${revBadge}</td>
+            <td>${m.T.toFixed(2)}</td>
+            <td>${m.unch_pct.toFixed(1)}%</td>
+            <td>${fmtSigned(m.db, 4)}</td>
+            <td class="${drCls}">${fmtSigned(m.dr, 4)} <span class="ci-sub">${fmtCI(m.dr_ci)}</span></td>
+            <td class="${m.broken > m.fixed && m.sig_rev ? "num-rose" : ""}">${m.fixed.toLocaleString()} / ${m.broken.toLocaleString()}</td>
+            <td>${Math.round(m.save).toLocaleString()} / ${Math.round(m.cost).toLocaleString()}</td>
+          </tr>
+        `;
+      }).join("");
+
+      if (rows.length) {
+        const n = rows.length;
+        const avgUnch = rows.reduce((s, r) => s + r.unch_pct, 0) / n;
+        const avgDb = rows.reduce((s, r) => s + r.db, 0) / n;
+        const avgDr = rows.reduce((s, r) => s + r.dr, 0) / n;
+        const sumFix = rows.reduce((s, r) => s + r.fixed, 0);
+        const sumBrk = rows.reduce((s, r) => s + r.broken, 0);
+        const sumSave = rows.reduce((s, r) => s + r.save, 0);
+        const sumCost = rows.reduce((s, r) => s + r.cost, 0);
+        tfoot.innerHTML = `
+          <tr>
+            <td>Shown Macro (${n} models · ${(n * 1600).toLocaleString()} pairs)</td>
+            <td>—</td>
+            <td>${avgUnch.toFixed(1)}%</td>
+            <td>${fmtSigned(avgDb, 4)}</td>
+            <td>${fmtSigned(avgDr, 4)}</td>
+            <td>${sumFix.toLocaleString()} / ${sumBrk.toLocaleString()}</td>
+            <td>${Math.round(sumSave).toLocaleString()} / ${Math.round(sumCost).toLocaleString()}</td>
+          </tr>
+        `;
+      } else {
+        tfoot.innerHTML = `<tr><td colspan="7" style="text-align:center;">No matching models.</td></tr>`;
+      }
+    }
+
+    document.querySelectorAll("#filterPills .filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#filterPills .filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        renderLeaderboard();
+      });
+    });
+
+    document.getElementById("modelSearch").addEventListener("input", e => {
+      searchTerm = e.target.value.trim();
+      renderLeaderboard();
+    });
+
+    document.querySelectorAll("#lbTable thead th[data-col]").forEach(th => {
+      th.addEventListener("click", () => {
+        const col = th.dataset.col;
+        if (currentSort.col === col) currentSort.asc = !currentSort.asc;
+        else currentSort = { col, asc: col === "name" || col === "T" || col === "dr" };
+        document.querySelectorAll("#lbTable thead th").forEach(h => {
+          h.classList.remove("sorted");
+          const ind = h.querySelector(".sort-ind");
+          if (ind) ind.textContent = "↕";
+        });
+        th.classList.add("sorted");
+        th.querySelector(".sort-ind").textContent = currentSort.asc ? "↑" : "↓";
+        renderLeaderboard();
+      });
+    });
+
+    // Anchor Trap Tabs
+    function renderPrior(pi) {
+      const cards = PRIOR_DATA[pi] || [];
+      document.getElementById("priorCards").innerHTML = cards.map(c => `
+        <div class="prior-card ${c.style}">
+          <div class="prior-card-head">
+            <span class="prior-card-title">${c.title}</span>
+            <span class="prior-rev-badge">${c.rev}</span>
+          </div>
+          <div class="prior-big">${c.dr}</div>
+          <div class="prior-ci">20-model ΔR₁₀ · ${c.ci}</div>
+          <div class="prior-subrow">
+            <span>ΔB<sub>ex</sub>: ${c.db}</span>
+            <span>Typed: ${c.typed}</span>
+            <span>Open: ${c.open}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+    document.querySelectorAll("#priorTabs .prior-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#priorTabs .prior-tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderPrior(btn.dataset.pi);
+      });
+    });
+
+    // Copy BibTeX
+    document.getElementById("copyBib").addEventListener("click", () => {
+      const text = document.getElementById("bibText").textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const b = document.getElementById("copyBib");
+        b.textContent = "Copied!";
+        setTimeout(() => (b.textContent = "Copy BibTeX"), 1600);
+      });
+    });
+
+    // Lightbox
+    const lb = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lightboxImg");
+    document.querySelectorAll("img.zoomable").forEach(img => {
+      img.addEventListener("click", () => {
+        lbImg.src = img.src;
+        lb.classList.add("open");
+      });
+    });
+    lb.addEventListener("click", () => lb.classList.remove("open"));
+    document.addEventListener("keydown", e => { if (e.key === "Escape") lb.classList.remove("open"); });
+
+    renderLeaderboard();
+    renderPrior(5);
+  </script>
+</body>
+</html>

@@ -1,0 +1,581 @@
+{
+  "models": [
+    {
+      "name": "MS-Dec-1.1",
+      "id": "microsoft/microsoft-decision-1.1",
+      "provider": "Microsoft",
+      "group": "typed",
+      "regime": "moderate",
+      "T": 1.003,
+      "unch_pct": 99.9,
+      "db": 1e-05,
+      "db_ci": [
+        -1e-05,
+        2e-05
+      ],
+      "dr": -0.00562,
+      "dr_ci": [
+        -0.01619,
+        0.0
+      ],
+      "fixed": 2,
+      "broken": 0,
+      "save": 9.0,
+      "cost": 0.0,
+      "sig_rev": false,
+      "pt_rev": false
+    },
+    {
+      "name": "Jev-1.16",
+      "id": "typesafe/jev-1.16",
+      "provider": "TypeSafe",
+      "group": "typed",
+      "regime": "moderate",
+      "T": 1.321,
+      "unch_pct": 94.8,
+      "db": -0.00317,
+      "db_ci": [
+        -0.00448,
+        -0.00186
+      ],
+      "dr": -0.00856,
+      "dr_ci": [
+        -0.02047,
+        0.0013
+      ],
+      "fixed": 36,
+      "broken": 47,
+      "save": 29.6,
+      "cost": 15.9,
+      "sig_rev": false,
+      "pt_rev": false
+    },
+    {
+      "name": "Gemini-Dec-2",
+      "id": "google/gemini-decision-2",
+      "provider": "Google",
+      "group": "typed",
+      "regime": "moderate",
+      "T": 1.682,
+      "unch_pct": 85.7,
+      "db": -0.01261,
+      "db_ci": [
+        -0.01469,
+        -0.01052
+      ],
+      "dr": 0.01174,
+      "dr_ci": [
+        -0.00654,
+        0.02838
+      ],
+      "fixed": 66,
+      "broken": 163,
+      "save": 55.0,
+      "cost": 73.8,
+      "sig_rev": false,
+      "pt_rev": true
+    },
+    {
+      "name": "Liquid-d1.3",
+      "id": "liquid/d1.3",
+      "provider": "LiquidAI",
+      "group": "typed",
+      "regime": "moderate",
+      "T": 2.462,
+      "unch_pct": 96.1,
+      "db": -0.01799,
+      "db_ci": [
+        -0.02264,
+        -0.01349
+      ],
+      "dr": -0.10129,
+      "dr_ci": [
+        -0.15378,
+        -0.05454
+      ],
+      "fixed": 38,
+      "broken": 25,
+      "save": 177.1,
+      "cost": 15.0,
+      "sig_rev": false,
+      "pt_rev": false
+    },
+    {
+      "name": "SubQ-Snap",
+      "id": "subquadratic/subq-snap-1.3",
+      "provider": "Subquadratic",
+      "group": "typed",
+      "regime": "moderate",
+      "T": 2.551,
+      "unch_pct": 94.2,
+      "db": -0.01176,
+      "db_ci": [
+        -0.01619,
+        -0.00736
+      ],
+      "dr": 0.01749,
+      "dr_ci": [
+        0.00029,
+        0.03146
+      ],
+      "fixed": 19,
+      "broken": 73,
+      "save": 20.9,
+      "cost": 48.9,
+      "sig_rev": true,
+      "pt_rev": true
+    },
+    {
+      "name": "Liquid-Ultra",
+      "id": "liquid/d1.3-ultra",
+      "provider": "LiquidAI",
+      "group": "typed",
+      "regime": "moderate",
+      "T": 2.592,
+      "unch_pct": 94.3,
+      "db": -0.01548,
+      "db_ci": [
+        -0.02043,
+        -0.01044
+      ],
+      "dr": -0.13143,
+      "dr_ci": [
+        -0.18832,
+        -0.08117
+      ],
+      "fixed": 53,
+      "broken": 38,
+      "save": 230.9,
+      "cost": 20.6,
+      "sig_rev": false,
+      "pt_rev": false
+    },
+    {
+      "name": "pplx-Decider",
+      "id": "perplexity/pplx-decider-v1.3:free",
+      "provider": "Perplexity",
+      "group": "typed",
+      "regime": "moderate",
+      "T": 3.103,
+      "unch_pct": 97.0,
+      "db": -0.02755,
+      "db_ci": [
+        -0.03371,
+        -0.02144
+      ],
+      "dr": 0.00477,
+      "dr_ci": [
+        -0.01681,
+        0.02096
+      ],
+      "fixed": 7,
+      "broken": 41,
+      "save": 22.7,
+      "cost": 30.3,
+      "sig_rev": false,
+      "pt_rev": true
+    },
+    {
+      "name": "GPT-6-Luna",
+      "id": "openai/gpt-6-luna-decisions",
+      "provider": "OpenAI",
+      "group": "typed",
+      "regime": "moderate",
+      "T": 3.37,
+      "unch_pct": 99.1,
+      "db": -0.01042,
+      "db_ci": [
+        -0.01475,
+        -0.0062
+      ],
+      "dr": -0.01036,
+      "dr_ci": [
+        -0.03016,
+        0.00426
+      ],
+      "fixed": 5,
+      "broken": 10,
+      "save": 24.7,
+      "cost": 8.1,
+      "sig_rev": false,
+      "pt_rev": false
+    },
+    {
+      "name": "Morph-Reflex",
+      "id": "morph/reflex",
+      "provider": "Morph",
+      "group": "typed",
+      "regime": "transition",
+      "T": 3.987,
+      "unch_pct": 90.2,
+      "db": -0.03677,
+      "db_ci": [
+        -0.04436,
+        -0.02931
+      ],
+      "dr": -0.3295,
+      "dr_ci": [
+        -0.42546,
+        -0.2428
+      ],
+      "fixed": 95,
+      "broken": 62,
+      "save": 560.9,
+      "cost": 33.7,
+      "sig_rev": false,
+      "pt_rev": false
+    },
+    {
+      "name": "Elephant-1",
+      "id": "baseten/elephant-1",
+      "provider": "Baseten",
+      "group": "typed",
+      "regime": "severe",
+      "T": 5.216,
+      "unch_pct": 95.8,
+      "db": -0.04357,
+      "db_ci": [
+        -0.05153,
+        -0.03595
+      ],
+      "dr": -0.11041,
+      "dr_ci": [
+        -0.16641,
+        -0.06185
+      ],
+      "fixed": 36,
+      "broken": 31,
+      "save": 193.2,
+      "cost": 16.6,
+      "sig_rev": false,
+      "pt_rev": false
+    },
+    {
+      "name": "Celeris-1.1",
+      "id": "celeris/celeris-1.1-decision",
+      "provider": "Celeris",
+      "group": "typed",
+      "regime": "severe",
+      "T": 6.089,
+      "unch_pct": 88.6,
+      "db": -0.07161,
+      "db_ci": [
+        -0.08225,
+        -0.0614
+      ],
+      "dr": -0.37877,
+      "dr_ci": [
+        -0.47323,
+        -0.29212
+      ],
+      "fixed": 116,
+      "broken": 67,
+      "save": 641.1,
+      "cost": 35.1,
+      "sig_rev": false,
+      "pt_rev": false
+    },
+    {
+      "name": "Clef-Flash",
+      "id": "cloudflare/clef-flash",
+      "provider": "Cloudflare",
+      "group": "typed",
+      "regime": "severe",
+      "T": 7.751,
+      "unch_pct": 60.1,
+      "db": -0.07647,
+      "db_ci": [
+        -0.08787,
+        -0.06492
+      ],
+      "dr": -1.37444,
+      "dr_ci": [
+        -1.53857,
+        -1.21088
+      ],
+      "fixed": 408,
+      "broken": 231,
+      "save": 2309.4,
+      "cost": 110.3,
+      "sig_rev": false,
+      "pt_rev": false
+    },
+    {
+      "name": "Span-02",
+      "id": "respan/span-02",
+      "provider": "Respan",
+      "group": "typed",
+      "regime": "severe",
+      "T": 11.988,
+      "unch_pct": 61.9,
+      "db": -0.10274,
+      "db_ci": [
+        -0.11597,
+        -0.08948
+      ],
+      "dr": -1.45396,
+      "dr_ci": [
+        -1.61117,
+        -1.30108
+      ],
+      "fixed": 424,
+      "broken": 186,
+      "save": 2415.3,
+      "cost": 89.0,
+      "sig_rev": false,
+      "pt_rev": false
+    },
+    {
+      "name": "Nemotron-8B",
+      "id": "nvidia/nemotron-3.5-decision-8b",
+      "provider": "NVIDIA",
+      "group": "typed",
+      "regime": "severe",
+      "T": 12.703,
+      "unch_pct": 87.8,
+      "db": -0.10549,
+      "db_ci": [
+        -0.11837,
+        -0.09275
+      ],
+      "dr": -0.57848,
+      "dr_ci": [
+        -0.68365,
+        -0.47675
+      ],
+      "fixed": 152,
+      "broken": 43,
+      "save": 944.4,
+      "cost": 18.8,
+      "sig_rev": false,
+      "pt_rev": false
+    },
+    {
+      "name": "Solar-Decide",
+      "id": "upstage/solar-decide",
+      "provider": "Upstage",
+      "group": "typed",
+      "regime": "severe",
+      "T": 14.593,
+      "unch_pct": 68.6,
+      "db": -0.10982,
+      "db_ci": [
+        -0.12351,
+        -0.09631
+      ],
+      "dr": -1.23993,
+      "dr_ci": [
+        -1.39734,
+        -1.08679
+      ],
+      "fixed": 361,
+      "broken": 141,
+      "save": 2049.8,
+      "cost": 65.9,
+      "sig_rev": false,
+      "pt_rev": false
+    },
+    {
+      "name": "Mistral-NeMo",
+      "id": "mistralai/mistral-nemo",
+      "provider": "Mistral",
+      "group": "open",
+      "regime": "transition",
+      "T": 4.419,
+      "unch_pct": 99.6,
+      "db": -0.01593,
+      "db_ci": [
+        -0.0211,
+        -0.01095
+      ],
+      "dr": -0.00319,
+      "dr_ci": [
+        -0.01156,
+        0.00175
+      ],
+      "fixed": 3,
+      "broken": 3,
+      "save": 6.8,
+      "cost": 1.7,
+      "sig_rev": false,
+      "pt_rev": false
+    },
+    {
+      "name": "Qwen3-80B",
+      "id": "qwen/qwen3-next-80b-a3b-instruct",
+      "provider": "Qwen",
+      "group": "open",
+      "regime": "severe",
+      "T": 7.529,
+      "unch_pct": 64.1,
+      "db": -0.09873,
+      "db_ci": [
+        -0.11061,
+        -0.08703
+      ],
+      "dr": -1.28706,
+      "dr_ci": [
+        -1.45604,
+        -1.12672
+      ],
+      "fixed": 376,
+      "broken": 198,
+      "save": 2153.2,
+      "cost": 93.9,
+      "sig_rev": false,
+      "pt_rev": false
+    },
+    {
+      "name": "Mistral-24B",
+      "id": "mistralai/mistral-small-3.2-24b-instruct",
+      "provider": "Mistral",
+      "group": "open",
+      "regime": "severe",
+      "T": 17.364,
+      "unch_pct": 93.4,
+      "db": -0.06868,
+      "db_ci": [
+        -0.0798,
+        -0.05752
+      ],
+      "dr": -0.25743,
+      "dr_ci": [
+        -0.33922,
+        -0.18104
+      ],
+      "fixed": 75,
+      "broken": 30,
+      "save": 426.4,
+      "cost": 14.5,
+      "sig_rev": false,
+      "pt_rev": false
+    },
+    {
+      "name": "Gemma-3-27B",
+      "id": "google/gemma-3-27b-it",
+      "provider": "Google",
+      "group": "open",
+      "regime": "severe",
+      "T": 20.0,
+      "unch_pct": 42.6,
+      "db": -0.18573,
+      "db_ci": [
+        -0.20054,
+        -0.17098
+      ],
+      "dr": -2.42663,
+      "dr_ci": [
+        -2.63462,
+        -2.21974
+      ],
+      "fixed": 674,
+      "broken": 245,
+      "save": 3989.9,
+      "cost": 107.3,
+      "sig_rev": false,
+      "pt_rev": false
+    },
+    {
+      "name": "Llama-3.1-8B",
+      "id": "meta-llama/llama-3.1-8b-instruct",
+      "provider": "Meta",
+      "group": "open",
+      "regime": "severe",
+      "T": 20.0,
+      "unch_pct": 99.7,
+      "db": -0.05495,
+      "db_ci": [
+        -0.06426,
+        -0.04598
+      ],
+      "dr": -0.01166,
+      "dr_ci": [
+        -0.02606,
+        -0.00041
+      ],
+      "fixed": 5,
+      "broken": 0,
+      "save": 18.6,
+      "cost": 0.0,
+      "sig_rev": false,
+      "pt_rev": false
+    }
+  ],
+  "macros": {
+    "typed_decisions_all": {
+      "n_models": 15,
+      "n_test_per_model": 1600,
+      "total_pairs": 24000,
+      "delta_bex": -0.043028786602572075,
+      "delta_bex_ci975": [
+        -0.04596679809641117,
+        -0.04003544437220967
+      ],
+      "delta_regret": -0.37925,
+      "delta_regret_ci975": [
+        -0.4088966770833333,
+        -0.349471
+      ],
+      "unchanged_n": 21024,
+      "unchanged_pct": 87.6,
+      "changed_n": 2976,
+      "changed_pct": 12.4,
+      "unchanged_sum_db": -676.931078,
+      "changed_sum_db": -355.7598,
+      "fixed_n": 1818,
+      "broken_n": 1158,
+      "fixed_save_total": 9684.04,
+      "broken_cost_total": 582.04
+    },
+    "open_weight_all": {
+      "n_models": 5,
+      "n_test_per_model": 1600,
+      "total_pairs": 8000,
+      "delta_bex": -0.08480461964843122,
+      "delta_bex_ci975": [
+        -0.09208745079258374,
+        -0.07781632021425192
+      ],
+      "delta_regret": -0.79719375,
+      "delta_regret_ci975": [
+        -0.8680842812499999,
+        -0.7274094218749999
+      ],
+      "unchanged_n": 6391,
+      "unchanged_pct": 79.89,
+      "changed_n": 1609,
+      "changed_pct": 20.11,
+      "unchanged_sum_db": -384.686636,
+      "changed_sum_db": -293.750323,
+      "fixed_n": 1133,
+      "broken_n": 476,
+      "fixed_save_total": 6594.94,
+      "broken_cost_total": 217.39
+    },
+    "all_models": {
+      "n_models": 20,
+      "n_test_per_model": 1600,
+      "total_pairs": 32000,
+      "delta_bex": -0.05347274486403686,
+      "delta_bex_ci975": [
+        -0.05690297599935792,
+        -0.050060122783958085
+      ],
+      "delta_regret": -0.4837359375,
+      "delta_regret_ci975": [
+        -0.5191976875,
+        -0.44783495703125004
+      ],
+      "unchanged_n": 27415,
+      "unchanged_pct": 85.67,
+      "changed_n": 4585,
+      "changed_pct": 14.33,
+      "unchanged_sum_db": -1061.617714,
+      "changed_sum_db": -649.510123,
+      "fixed_n": 2951,
+      "broken_n": 1634,
+      "fixed_save_total": 16278.98,
+      "broken_cost_total": 799.43
+    }
+  }
+}
