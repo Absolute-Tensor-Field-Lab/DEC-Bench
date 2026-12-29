@@ -8,9 +8,9 @@
 [![模型数](https://img.shields.io/badge/评测模型-18%20家厂商%2020%20模型-3E7558?style=for-the-badge)](#20-模型榜单)
 [![样本规模](https://img.shields.io/badge/基准规模-5%2C200%20精确后验题-C48329?style=for-the-badge)](#项目简介)
 
-**Songqi Kong**<sup>1</sup>, **Chenzhao Wang**<sup>2</sup>, **Qing Cai**<sup>3,\*</sup>
+**Songqi Kong**<sup>1</sup>, **Chenzhao Wang**<sup>1</sup>, **Qing Cai**<sup>2,\*</sup>
 
-<sup>1</sup>中国海洋大学（Ocean University of China） &nbsp;·&nbsp; <sup>2</sup>独立研究者（Independent Researcher） &nbsp;·&nbsp; <sup>3</sup>合肥工业大学（Hefei University of Technology）  
+<sup>1</sup>独立研究者（Independent Researcher） &nbsp;·&nbsp; <sup>2</sup>合肥工业大学（Hefei University of Technology）  
 <sub><sup>\*</sup>通讯作者 · 由 [Absolute Tensor Field Lab](https://github.com/Absolute-Tensor-Field-Lab) 发布</sub>
 
 [English README](README.md) · [中文项目主页](https://absolute-tensor-field-lab.github.io/DEC-Bench/zh/) · [核心发现](#核心发现) · [20 模型榜单](#20-模型榜单) · [锚点陷阱](#p--05-锚点陷阱) · [引用](#引用)
