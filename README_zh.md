@@ -10,7 +10,7 @@
 
 **Songqi Kong**<sup>1</sup>, **Chenzhao Wang**<sup>2</sup>, **Qing Cai**<sup>3,\*</sup>
 
-<sup>1</sup>中国海洋大学（Ocean University of China） &nbsp;·&nbsp; <sup>2</sup>百度（Baidu） &nbsp;·&nbsp; <sup>3</sup>合肥工业大学（Hefei University of Technology）  
+<sup>1</sup>中国海洋大学（Ocean University of China） &nbsp;·&nbsp; <sup>2</sup>独立研究者（Independent Researcher） &nbsp;·&nbsp; <sup>3</sup>合肥工业大学（Hefei University of Technology）  
 <sub><sup>\*</sup>通讯作者 · 由 [Absolute Tensor Field Lab](https://github.com/Absolute-Tensor-Field-Lab) 发布</sub>
 
 [English README](README.md) · [中文项目主页](https://absolute-tensor-field-lab.github.io/DEC-Bench/zh/) · [核心发现](#核心发现) · [20 模型榜单](#20-模型榜单) · [锚点陷阱](#p--05-锚点陷阱) · [引用](#引用)
