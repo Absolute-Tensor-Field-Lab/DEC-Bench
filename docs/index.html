@@ -792,7 +792,7 @@
         </div>
         <div class="kpi-card">
           <div class="kpi-val">20 / 18</div>
-          <div class="kpi-label">Models across 18 providers: 15 typed decision models + 5 open-weight LLMs (52,000 paired evals)</div>
+          <div class="kpi-label">Models across 17 providers: 15 typed decision + 5 open-weight LLMs (52k E2 evals)</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-val amber">97.4%</div>
@@ -800,7 +800,7 @@
         </div>
         <div class="kpi-card">
           <div class="kpi-val rose">14/20 → <span style="color: var(--sage);">0/20</span></div>
-          <div class="kpi-label">In-distribution reversals at <em>π</em> = 5% under temperature scaling, eliminated by Platt intercept</div>
+          <div class="kpi-label">In-distribution reversals at <em>π</em> = 5% under Temp, reduced to 0/20 by Platt (6/20 at 10%)</div>
         </div>
       </div>
 
@@ -820,7 +820,7 @@
       <div class="sec-eyebrow">Core Empirical Mechanisms</div>
       <h2 class="sec-title">Two Sharp Failures of Aggregate Calibration Metrics</h2>
       <p class="sec-lead">
-        Brier score averages decision regret uniformly across all thresholds <em>t</em> ∈ [0, 1], whereas deployed screening policies act at one cost-determined cutoff. Evaluating 52,000 paired uncertain cases with zero missingness uncovers two clean regimes.
+        Excess Brier score equals twice the decision regret averaged uniformly across all thresholds <em>t</em> ∈ [0, 1], whereas deployed screening policies act at one cost-determined cutoff. Evaluating 44,000 paired test cases (52,000 E2 evaluations including dev) uncovers two sharp structural mechanisms.
       </p>
 
       <div class="two-col">
@@ -828,11 +828,11 @@
           <span class="finding-tag">MECHANISM 1 · BALANCED PRIORS (π = 50%)</span>
           <h3>The Pre-Calibration Sharpness Divide</h3>
           <p>
-            Decision value splits sharply by pre-calibration sharpness <em>T</em>, not closed-versus-open architecture.
-            Among the 8 moderately calibrated typed models (<em>T</em> ≤ 3.5, 12,800 pairs), <strong>95.1% of decisions never change</strong> yet carry <strong>97.4% of the net Brier reduction</strong>. On the 4.9% that flip, temperature scaling breaks nearly twice as many decisions as it fixes (397 broken vs. 226 fixed) and triggers a statistically significant joint reversal on <strong>SubQ-Snap</strong>.
+            Balanced-prior regret gains correlate strongly with fitted temperature <em>T</em> (Spearman ρ = −0.696) rather than solely with interface paradigm.
+            On aggregate across the 8 moderately calibrated typed models (<em>T</em> ≤ 3.5, 12,800 pairs), <strong>95.1% of decisions never change</strong> yet carry <strong>97.4% of the net Brier reduction</strong>. On the 4.9% that flip, changed actions break 397 cases vs. 226 fixes and produce a nominal joint reversal on <strong>SubQ-Snap</strong> (<em>p</em><sub>one</sub> = 0.0116; Holm <em>p</em> = 0.231). Meanwhile, <strong>16/20 models saturate at 100% escalation</strong> (Cal R<sub>10</sub> = 0.1125 always-escalate baseline).
           </p>
           <p>
-            Among the 10 severely overconfident models (<em>T</em> &gt; 5, 16,000 pairs), raw probabilities collapse near 0 or 1, so temperature scaling flips 23.7% of actions and rescues 2,627 expensive misses against 1,172 cheap boundary errors—a <strong>27× savings-to-loss ratio</strong>.
+            Among the 10 severely overconfident models (<em>T</em> &gt; 5, 16,000 pairs), temperature scaling flips 23.7% of actions—largely pulling under-escalating raw policies onto the safe 0.1125 always-escalate baseline—rescuing 2,627 expensive misses against 1,172 cheap boundary errors for a <strong>27× savings-to-loss ratio</strong>.
           </p>
           <div class="metric-pill-row">
             <span class="mpill amber">T ≤ 3.5: 95.1% unchanged</span>
@@ -846,10 +846,10 @@
           <h3>The In-Distribution <em>p</em> = 0.5 Anchor Trap</h3>
           <p>
             Single-parameter temperature scaling σ(logit(<em>p</em>)/<em>T</em>) pins its fixed point at <em>p</em> = 0.5.
-            When a model is overconfident (<em>T</em> &gt; 1), every probability below 0.5 is pulled strictly upward toward 0.5. Under realistic rare-positive priors (<em>π</em> = 5%, <em>r</em> = 10, <em>t</em> = 9.1%), softening low probabilities floods the cutoff with false alarms—causing a statistically significant joint reversal across <strong>all 20 models</strong> even when refitted strictly <strong>in-distribution with zero prior shift</strong>.
+            When a model is overconfident (<em>T</em> &gt; 1), every probability below 0.5 is pulled strictly upward toward 0.5. Under rare-positive screening (<em>π</em> = 5%, <em>r</em> = 10, <em>t</em> = 9.1%) where always-escalate is costly (R<sub>10</sub> = 0.5178), softening low probabilities floods the cutoff with false alarms—causing a statistically significant <strong>20-model macro reversal</strong> (14/20 models hurt) even when refitted strictly <strong>in-distribution with zero prior shift</strong>.
           </p>
           <p>
-            Adding a single free intercept via <strong>Platt scaling</strong> σ(<em>a</em>·logit(<em>p</em>) + <em>b</em>) unpins the midpoint anchor, eliminating every reversal (<strong>14/20 → 0/20</strong>) and swinging 20-model regret from +0.0457 to <strong>−0.3331</strong>.
+            Two-parameter <strong>Platt scaling</strong> σ(<em>a</em>·logit(<em>p</em>) + <em>b</em>) unpins the midpoint anchor, reducing <em>π</em> = 5% reversals from <strong>14/20 → 0/20</strong> and swinging 20-model regret from +0.0457 to <strong>−0.3331</strong> (with 6/20 remaining at <em>π</em> = 10%). An intercept-only ablation (<em>a</em> ≡ 1) already removes all <em>π</em> = 5% reversals (0/20, −0.2694).
           </p>
           <div class="metric-pill-row">
             <span class="mpill rose">Temp in-dist: +0.0457* (14/20 hurt)</span>
@@ -867,7 +867,7 @@
       <div class="sec-eyebrow">Interactive 20-Model Evaluation</div>
       <h2 class="sec-title">Primary Benchmark Results (<em>n</em> = 1,600, <em>r</em> = 10, <em>t</em> = 1/11)</h2>
       <p class="sec-lead">
-        All 20 models across 18 providers evaluated on the exact same 1,600 regular test cases after dev-only temperature fitting (<em>n</em><sub>dev</sub> = 400). Click any column header to sort or filter by paradigm and sharpness regime.
+        All 20 models across 17 providers evaluated on the exact same 1,600 regular test cases after dev-only temperature fitting (<em>n</em><sub>dev</sub> = 400). Click any column header to sort or filter by paradigm and sharpness regime.
       </p>
 
       <div class="controls-row">
@@ -939,7 +939,7 @@
         <div class="fig-card">
           <img src="assets/fig3_anchor_trap.png" alt="The p=0.5 anchor trap and dev sample-size curve" class="zoomable" />
           <p class="fig-cap">
-            <strong>Figure 3 — The <em>p</em> = 0.5 anchor trap and dev sample-size learning curve.</strong> Left: 20-model macro ΔR<sub>10</sub> as base rate <em>π</em> drops from 50% to 5%; in-distribution temperature scaling significantly worsens regret at <em>π</em> = 10% and 5%, whereas Platt scaling eliminates every reversal. Right: increasing <em>n</em><sub>dev</sub> from 40 to 400 removes small-sample isotonic overfitting while leaving balanced-prior Brier–regret misalignment intact.
+            <strong>Figure 3 — The <em>p</em> = 0.5 anchor trap and dev sample-size learning curve.</strong> Left: 20-model macro ΔR<sub>10</sub> as base rate <em>π</em> drops from 50% to 5%; in-distribution temperature scaling significantly worsens macro regret at <em>π</em> = 10% (10/20 hurt) and 5% (14/20 hurt), whereas two-parameter Platt cuts <em>π</em> = 5% reversals to 0/20 (6/20 remain at 10%). Right: increasing <em>n</em><sub>dev</sub> from 40 to 400 largely removes small-sample isotonic overfitting, while 16/20 models already saturate at always-escalate.
           </p>
         </div>
 

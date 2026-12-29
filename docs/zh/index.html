@@ -791,7 +791,7 @@
         </div>
         <div class="kpi-card">
           <div class="kpi-val">20 / 18</div>
-          <div class="kpi-label">横跨 18 家厂商的 20 个模型：15 个专业决策模型 + 5 个开源 LLM（共 52,000 次配对评测）</div>
+          <div class="kpi-label">横跨 17 家厂商的 20 个模型：15 个托管类型化模型 + 5 个开源 LLM（共 52,000 次 E2 评测）</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-val amber">97.4%</div>
@@ -799,7 +799,7 @@
         </div>
         <div class="kpi-card">
           <div class="kpi-val rose">14/20 → <span style="color: var(--sage);">0/20</span></div>
-          <div class="kpi-label">稀少正例（<em>π</em> = 5%）同分布温度缩放引发的反转数，经 Platt 截距彻底清零</div>
+          <div class="kpi-label">稀少正例（<em>π</em> = 5%）同分布温度缩放引发的反转数，经两参数 Platt 降至 0/20（10% 仍有 6/20）</div>
         </div>
       </div>
 
@@ -819,7 +819,7 @@
       <div class="sec-eyebrow">核心实证机制</div>
       <h2 class="sec-title">聚合校准指标在单阈值决策下的两大失效机制</h2>
       <p class="sec-lead">
-        Brier 分数等价于决策遗憾在全部阈值 <em>t</em> ∈ [0, 1] 上的均匀积分，而真实业务只作用于单个工作阈值。基于 52,000 次零缺失配对评测，DEC-Bench 揭示了两类清晰可复现的结构性规律。
+        超额 Brier 分数等于决策遗憾在全部阈值 <em>t</em> ∈ [0, 1] 上均匀平均的两倍，而真实业务只作用于单个工作阈值。基于 44,000 对测试评测（含开发集共 52,000 次 E2 评测），DEC-Bench 揭示了两类清晰可复现的结构性机制。
       </p>
 
       <div class="two-col">
@@ -827,11 +827,11 @@
           <span class="finding-tag">机制一 · 平衡先验（π = 50%）</span>
           <h3>校准前锐度分水岭（Sharpness Divide）</h3>
           <p>
-            决定校准价值的并非“闭源还是开源”，而是校准前的原始锐度 <em>T</em>。
-            在 8 个中度校准专业决策模型（<em>T</em> ≤ 3.5，12,800 对）中，<strong>95.1% 的决策从未改变</strong>，却贡献了<strong>全部净 Brier 降幅的 97.4%</strong>；真正翻转的 4.9% 样本里，改错几乎是改对的两倍（397 改错 vs. 226 改对），并在 <strong>SubQ-Snap</strong> 上出现统计显著的联合反转。
+            平衡先验下的遗憾降幅与拟合过度自信 <em>T</em> 强相关（Spearman ρ = −0.696），而非单由托管类型化或开源接口决定。
+            在 8 个中度校准托管类型化模型（<em>T</em> ≤ 3.5，12,800 对）合计口径上，<strong>95.1% 的决策从未改变</strong>，却贡献了<strong>全部净 Brier 降幅的 97.4%</strong>；翻转的 4.9% 样本改错 397 例多于改对 226 例，并在 <strong>SubQ-Snap</strong> 上出现名义联合反转（<em>p</em><sub>one</sub> = 0.0116，20 模型 Holm <em>p</em> = 0.231）。同时，<strong>16/20 模型校准后饱和至 100% 全部升级</strong>（Cal R<sub>10</sub> = 0.1125）。
           </p>
           <p>
-            相反，在 10 个重度过度自信模型（<em>T</em> &gt; 5，16,000 对）中，原始概率紧贴 0 或 1，温度缩放翻转 23.7% 的行动，救回 2,627 次高代价漏报，对比 1,172 次便宜边界误报，实现高达 <strong>27× 的盈亏节省比</strong>。
+            相反，在 10 个重度过度自信模型（<em>T</em> &gt; 5，16,000 对）中，温度缩放翻转 23.7% 的行动，很大程度上将原本保守的策略拉回安全的 0.1125 全部升级基线，救回 2,627 次高代价漏报对比 1,172 次便宜边界误报，实现高达 <strong>27× 的盈亏节省比</strong>。
           </p>
           <div class="metric-pill-row">
             <span class="mpill amber">T ≤ 3.5：95.1% 决策不变</span>
@@ -848,7 +848,7 @@
             当模型过度自信（<em>T</em> &gt; 1）时，所有低于 0.5 的概率都会被严格往 0.5 拉高。在贴近真实业务的稀少正例先验（<em>π</em> = 5%, <em>r</em> = 10, <em>t</em> = 9.1%）下，即使在<strong>零先验偏移的严格同分布开发集</strong>上重新拟合温度，仍会把大批负样本推过 9.1% 阈值制造误报洪流，令<strong>全 20 模型宏观遗憾显著恶化</strong>。
           </p>
           <p>
-            通过 <strong>Platt 缩放</strong> σ(<em>a</em>·logit(<em>p</em>) + <em>b</em>) 引入单个自由截距参数即可解除 0.5 锚点，将反转模型数从 <strong>14/20 彻底清零至 0/20</strong>，全 20 模型遗憾从 +0.0457 骤降至 <strong>−0.3331</strong>。
+            采用两参数 <strong>Platt 缩放</strong> σ(<em>a</em>·logit(<em>p</em>) + <em>b</em>) 解除 0.5 锚点，即可将 <em>π</em> = 5% 反转模型数从 <strong>14/20 降至 0/20</strong>，全 20 模型遗憾从 +0.0457 骤降至 <strong>−0.3331</strong>（<em>π</em> = 10% 仍有 6/20）。固定斜率 <em>a</em> ≡ 1 的仅截距消融已可在 <em>π</em> = 5% 达成 0/20（−0.2694）。
           </p>
           <div class="metric-pill-row">
             <span class="mpill rose">Temp 同分布：+0.0457*（14/20 受损）</span>
@@ -866,7 +866,7 @@
       <div class="sec-eyebrow">交互式 20 模型主评测榜单</div>
       <h2 class="sec-title">常规测试集全量结果（<em>n</em> = 1,600, <em>r</em> = 10, <em>t</em> = 1/11）</h2>
       <p class="sec-lead">
-        来自 18 家厂商的全部 20 个模型在完全相同的 1,600 道常规测试题上评测（开发集 <em>n</em><sub>dev</sub> = 400 拟合温度）。点击表头可任意排序，点击上方标签可按范式与锐度分层筛选。
+        来自 17 家厂商的全部 20 个模型在完全相同的 1,600 道常规测试题上评测（开发集 <em>n</em><sub>dev</sub> = 400 拟合温度）。点击表头可任意排序，点击上方标签可按范式与锐度分层筛选。
       </p>
 
       <div class="controls-row">
@@ -938,7 +938,7 @@
         <div class="fig-card">
           <img src="../assets/fig3_anchor_trap.png" alt="p=0.5 锚点陷阱与开发集学习曲线" class="zoomable" />
           <p class="fig-cap">
-            <strong>图 3 — <em>p</em> = 0.5 锚点陷阱与开发集样本量学习曲线。</strong>左图：正例基率 <em>π</em> 从 50% 降至 5% 时的 20 模型宏平均 ΔR<sub>10</sub>，同分布温度缩放在 <em>π</em> = 10% 与 5% 均显著反转，而 Platt 缩放彻底消除反转。右图：开发集从 40 增至 400 可消去小样本保序过拟合，但 Platt 与保序在 Brier 胜出的同时仍未击败温度缩放的平衡先验遗憾。
+            <strong>图 3 — <em>p</em> = 0.5 锚点陷阱与开发集样本量学习曲线。</strong>左图：正例基率 <em>π</em> 从 50% 降至 5% 时的 20 模型宏平均 ΔR<sub>10</sub>，同分布温度缩放在 <em>π</em> = 10%（10/20 受损）与 5%（14/20 受损）均显著反转，而两参数 Platt 将 <em>π</em> = 5% 反转降至 0/20（10% 仍有 6/20）。右图：开发集增至 400 基本消去小样本保序过拟合，而 16/20 模型已饱和至全部升级。
           </p>
         </div>
 

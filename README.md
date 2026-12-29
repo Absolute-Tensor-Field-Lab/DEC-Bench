@@ -27,20 +27,20 @@
 
 When a screening policy escalates cases using a single cost-determined probability threshold, does better probability calibration actually improve decisions?
 
-**DEC-Bench** (**D**ecision-**E**xact **C**alibration Benchmark) is a synthetic rule-based benchmark of **5,200 cases across six programmatic task families** designed to measure probability error and expected decision cost on the exact same cases. Every uncertain task specifies ten mutually exclusive weighted completions of a partially observed record, giving an exact rational posterior $q \in \mathbb{Q}$ and exact expected action costs before any outcome is sampled.
+**DEC-Bench** (**D**ecision-**E**xact **C**alibration Benchmark) is a synthetic rule-based benchmark of **5,200 cases across six programmatic task families** designed to measure probability error and expected decision cost on the exact same cases. Every uncertain task specifies ten indexed weighted candidate worlds (`W01`–`W10`) drawn exclusively by integer weight summing to 100%, giving an exact rational posterior $q \in \mathbb{Q}$ and exact expected action costs before any outcome is sampled.
 
 ## Key Findings
 
-Across **20 models from 18 providers** (15 commercial hosted typed decision models and 5 open-weight instruction-tuned LLMs via exact first-token `Yes`/`No` log-probabilities; **52,000 paired uncertain evaluations**, zero missingness) at a 10:1 miss-to-false-alarm cost ratio ($t = 1/11 \approx 9.1\%$):
+Across **20 models from 17 providers** (15 hosted typed decision models across 14 providers and 5 open-weight instruction-tuned LLMs adding 3 providers via exact first-token `Yes`/`No` log-probabilities; **44,000 paired test evaluations**, or **52,000 E2 evaluations including dev**, zero missingness) at a 10:1 miss-to-false-alarm cost ratio ($t = 1/11 \approx 9.1\%$):
 
-1. **The Pre-Calibration Sharpness Divide ($\pi = 50\%$)**
-   - Among the **8 moderately calibrated typed models ($T \le 3.5$)**, **95.1%** of decisions never change yet account for **97.4% of the net Brier reduction**, while changed actions break nearly twice as many cases as they fix (`397` broken vs. `226` fixed) and trigger a statistically significant joint reversal on **SubQ-Snap** ($\Delta B_{\mathrm{ex}} = -0.0118$, $\Delta R_{10} = +0.0175$, 97.5% CI `[+0.0003, +0.0315]`).
-   - Among the **10 severely overconfident models ($T > 5$)**, temperature scaling flips 23.7% of actions and rescues `2,627` expensive misses (`15,141` units saved) against `1,172` cheap boundary errors (`551` units lost) — a **27×** savings-to-loss ratio.
+1. **Fitted Overconfidence & Always-Escalate Saturation ($\pi = 50\%$)**
+   - On the symmetric 20-point grid at $\pi = 50\%$ and $t = 1/11$, the constant always-escalate policy incurs exact regret $R_{10} = 0.1125$. After temperature scaling, **16 of 20 models saturate at 100% escalation** ($\mathrm{Cal}\,R_{10} = 0.1125$), so severe-regime ($T > 5$, 10 models) savings (`2,627` fixes saving `15,141` units vs. `1,172` mistakes costing `551` units, **27×**) largely reflect pulling under-escalating raw policies onto the safe always-escalate baseline.
+   - On aggregate across the **8 moderately calibrated typed models ($T \le 3.5$)**, **95.1%** of decisions never change yet account for **97.4% of the net Brier reduction**, while changed actions break `397` cases against `226` fixes and produce a nominal per-model joint reversal on **SubQ-Snap** ($\Delta B_{\mathrm{ex}} = -0.0118$, $\Delta R_{10} = +0.0175$, 97.5% CI `[+0.0003, +0.0315]`, one-sided $p = 0.0116$, 20-model Holm $p = 0.231$).
 
 2. **The In-Distribution $p = 0.5$ Anchor Trap ($\pi = 5\%$–$10\%$)**
-   - Single-parameter temperature scaling $\sigma(\mathrm{logit}(p)/T)$ pins its fixed point at $p = 0.5$, pulling overconfident low probabilities upward across $t = 9.1\%$ and flooding low cutoffs with false alarms.
-   - Even when refitted **strictly in-distribution with zero prior shift** at $\pi = 5\%$, temperature scaling triggers a statistically significant joint reversal across all 20 models ($\Delta B_{\mathrm{ex}} = -0.0352$, $\Delta R_{10} = +0.0457$, **14/20 models hurt**).
-   - Adding a single intercept parameter via **Platt scaling** $\sigma(a\,\mathrm{logit}(p) + b)$ unpins the midpoint anchor, cutting reversals from **14/20 → 0/20** and reducing 20-model regret to **$-0.3331$**.
+   - Single-parameter temperature scaling $\sigma(\mathrm{logit}(p)/T)$ pins its fixed point at $p = 0.5$, pulling overconfident low probabilities upward across $t = 9.1\%$ and flooding low cutoffs with false alarms (where always-escalate is costly at $R_{10} = 0.5178$ vs. $0.0678$ for never-escalate).
+   - Even when refitted **strictly in-distribution with zero prior shift** at $\pi = 5\%$, temperature scaling triggers a statistically significant 20-model macro reversal ($\Delta B_{\mathrm{ex}} = -0.0352$, $\Delta R_{10} = +0.0457$, **14/20 models individually hurt**; and **10/20 hurt** at $\pi = 10\%$).
+   - Two-parameter **Platt scaling** $\sigma(a\,\mathrm{logit}(p) + b)$ ($a \ge 0$) unpins the midpoint anchor, cutting $\pi = 5\%$ reversals from **14/20 → 0/20** and reducing 20-model macro regret to **$-0.3331$** (with **6/20** remaining at $\pi = 10\%$ and **4/20** at $\pi \ge 20\%$). An intercept-only ablation ($a \equiv 1$) already removes all $\pi = 5\%$ reversals (`0/20`, $-0.2694$), confirming the midpoint-anchor mechanism.
 
 3. **Held-Out Transfer & Option-Order Diagnostics**
    - Across 40 unseen held-out model–family transfer cells (`Booking Feasibility` and `Ledger Reconciliation`, $n = 300$ each), exactly **20/40 (50%)** experience zero action flips despite significant Brier shifts.
@@ -58,7 +58,7 @@ Regular test split ($n = 1{,}600$, fitted on $n_{\text{dev}} = 400$, $r = 10$, $
 | `Jev-1.16` | Typed | 1.32 | 94.8% | $-0.0032$ | $-0.0086$ `[-.020, +.001]` | 36 / 47 | 30 / 16 |
 | `Gemini-Dec-2` | Typed | 1.68 | 85.7% | $-0.0126$ | $+0.0117$ `[-.007, +.028]` | 66 / 163 | 55 / 74 |
 | `Liquid-d1.3` | Typed | 2.46 | 96.1% | $-0.0180$ | $-0.1013$ `[-.154, -.055]` | 38 / 25 | 177 / 15 |
-| **`SubQ-Snap`** *(sig. rev.)* | Typed | **2.55** | 94.2% | $-0.0118$ | **`+0.0175 [+.0003, +.0315]`** | **19 / 73** | **21 / 49** |
+| **`SubQ-Snap`** *(nom. rev.)* | Typed | **2.55** | 94.2% | $-0.0118$ | **`+0.0175 [+.0003, +.0315]`** | **19 / 73** | **21 / 49** |
 | `Liquid-Ultra` | Typed | 2.59 | 94.3% | $-0.0155$ | $-0.1314$ `[-.188, -.081]` | 53 / 38 | 231 / 21 |
 | `pplx-Decider` | Typed | 3.10 | 97.0% | $-0.0276$ | $+0.0048$ `[-.017, +.021]` | 7 / 41 | 23 / 30 |
 | `GPT-6-Luna` | Typed | 3.37 | 99.1% | $-0.0104$ | $-0.0104$ `[-.030, +.004]` | 5 / 10 | 25 / 8 |
